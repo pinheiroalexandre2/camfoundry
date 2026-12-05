@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import {
   ChevronsDown,
   ChevronsLeft,
@@ -16,20 +17,29 @@ interface Props {
 }
 
 export function PtzControls({ cameraId, pan, zoomMode, onDigitalZoom }: Props) {
-  const move = (x: number, y: number) => ({
-    onMouseDown: () => window.api.ptzMove(cameraId, x, y, 0),
-    onMouseUp: () => window.api.ptzStop(cameraId),
-    onMouseLeave: () => window.api.ptzStop(cameraId)
-  })
+  const moving = useRef(false)
+
+  const hold = (x: number, y: number, z: number) => {
+    const stop = (): void => {
+      if (!moving.current) return
+      moving.current = false
+      window.api.ptzStop(cameraId)
+    }
+    return {
+      onMouseDown: () => {
+        moving.current = true
+        window.api.ptzMove(cameraId, x, y, z)
+      },
+      onMouseUp: stop,
+      onMouseLeave: stop
+    }
+  }
+
+  const move = (x: number, y: number) => hold(x, y, 0)
 
   const zoom = (z: number) => {
     if (zoomMode === 'continuous') {
-      return {
-        title: `Optical zoom ${z > 0 ? 'in' : 'out'}`,
-        onMouseDown: () => window.api.ptzMove(cameraId, 0, 0, z),
-        onMouseUp: () => window.api.ptzStop(cameraId),
-        onMouseLeave: () => window.api.ptzStop(cameraId)
-      }
+      return { title: `Optical zoom ${z > 0 ? 'in' : 'out'}`, ...hold(0, 0, z) }
     }
     if (zoomMode === 'relative') {
       return {

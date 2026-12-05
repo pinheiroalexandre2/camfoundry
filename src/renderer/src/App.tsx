@@ -60,7 +60,8 @@ export default function App() {
 
   const handleQuality = async (camera: Camera, quality: StreamQuality): Promise<void> => {
     await save({ ...camera, quality })
-    await window.api.restartStream(camera.id)
+    const status = statuses[camera.id]?.status
+    if (status === 'live' || status === 'connecting') await window.api.restartStream(camera.id)
   }
 
   // Single view only streams the focused camera, so starting everything

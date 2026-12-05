@@ -22,7 +22,13 @@ function parseMatch(data: any): DiscoveredCamera | null {
 
   const xaddr = String(match.XAddrs).split(' ')[0]
   const scopes = String(match.scopes ?? '').split(' ').filter(Boolean)
-  const url = new URL(xaddr)
+  let url: URL
+  try {
+    url = new URL(xaddr)
+  } catch {
+    debugLog('discovery', `Ignoring invalid XAddrs`, xaddr)
+    return null
+  }
   const host = url.port ? `${url.hostname}:${url.port}` : url.hostname
 
   return {

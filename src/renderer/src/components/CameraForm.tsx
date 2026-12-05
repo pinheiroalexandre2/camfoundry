@@ -41,8 +41,8 @@ export function CameraForm({ prefill, camera, onSave }: Props) {
     const id = camera?.id ?? crypto.randomUUID()
     const next: Camera =
       source === 'rtsp'
-        ? { ...camera, id, name, source, rtspUrl }
-        : { ...camera, id, name, source, host, useSecure, username, password }
+        ? { id, name, source, rtspUrl, username, password, quality: camera?.quality }
+        : { id, name, source, host, useSecure, username, password, quality: camera?.quality }
     if (source === 'rtsp' ? !rtspUrl : !host) return
 
     setSaving(true)
@@ -81,11 +81,16 @@ export function CameraForm({ prefill, camera, onSave }: Props) {
       <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
 
       {source === 'rtsp' ? (
-        <input
-          placeholder="rtsp://user:pass@192.168.1.10:554/stream1"
-          value={rtspUrl}
-          onChange={(e) => setRtspUrl(e.target.value)}
-        />
+        <>
+          <input
+            placeholder="rtsp://user:pass@192.168.1.10:554/stream1"
+            value={rtspUrl}
+            onChange={(e) => setRtspUrl(e.target.value)}
+          />
+          <div className="muted">
+            Special characters in the password must be encoded, e.g. @ as %40.
+          </div>
+        </>
       ) : (
         <>
           <input

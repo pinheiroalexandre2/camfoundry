@@ -24,6 +24,9 @@ mac:
   gatekeeperAssess: false
   entitlements: resources/entitlements.mac.plist
   entitlementsInherit: resources/entitlements.mac.plist
+  # macOS 15+ gates LAN access behind the Local Network privacy prompt.
+  extendInfo:
+    NSLocalNetworkUsageDescription: CamFoundry connects to cameras on your local network to discover and stream them.
   # Notarization runs only when APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD /
   # APPLE_TEAM_ID are present in the environment.
   notarize: false
