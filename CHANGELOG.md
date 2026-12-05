@@ -5,6 +5,38 @@ All notable changes to CamFoundry are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-05
+
+### Changed
+
+- Stream errors now show the real reason from FFmpeg (for example a refused
+  connection or `401 Unauthorized`) instead of a bare "ffmpeg exited (1)".
+  Passwords are masked in these messages.
+- The RTSP URL field explains that special characters in the password must be
+  encoded (for example `@` as `%40`).
+- macOS builds now describe why CamFoundry needs Local Network access, so the
+  system permission prompt is clear.
+
+### Fixed
+
+- The camera list is saved safely. A crash or power cut while saving no longer
+  wipes saved cameras, and an unreadable file is never silently replaced.
+- Saving, deleting and reordering cameras at the same time no longer loses changes.
+- Camera passwords no longer end up in the log file.
+- A camera that drops off the network now shows an error instead of staying
+  "Live" on a frozen picture.
+- Pausing or switching cameras while one is still connecting now stops it, instead
+  of leaving FFmpeg running in the background.
+- Clicking a camera that is already live no longer reconnects it.
+- Play works again after closing and reopening the window on macOS.
+- Switching HD/SD no longer starts a paused camera.
+- Editing an ONVIF camera into an RTSP camera no longer overrides the credentials
+  in the RTSP URL.
+- Snapshots work for camera names containing characters like `/` or `:`, and
+  failed snapshots now show an error.
+- One malformed discovery reply no longer hides every other camera found.
+- PTZ controls no longer send stop commands when the mouse only hovers over them.
+
 ## [1.1.0] - 2026-08-17
 
 ### Added
