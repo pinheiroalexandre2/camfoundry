@@ -3,9 +3,13 @@ import type { Camera } from '@shared/types'
 
 export function useCameras() {
   const [cameras, setCameras] = useState<Camera[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
-    window.api.listCameras().then(setCameras)
+    window.api
+      .listCameras()
+      .then(setCameras)
+      .catch((err) => setLoadError(err instanceof Error ? err.message : String(err)))
   }, [])
 
   const save = useCallback(async (camera: Camera) => {
@@ -21,5 +25,5 @@ export function useCameras() {
     setCameras(await window.api.reorderCameras(ids))
   }, [])
 
-  return { cameras, save, remove, reorder }
+  return { cameras, loadError, save, remove, reorder }
 }

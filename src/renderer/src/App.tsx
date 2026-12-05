@@ -10,7 +10,7 @@ import { AddCameraModal } from './components/AddCameraModal'
 import { DebugPanel } from './components/DebugPanel'
 
 export default function App() {
-  const { cameras, save, remove, reorder } = useCameras()
+  const { cameras, loadError, save, remove, reorder } = useCameras()
   const statuses = useStreamStatuses()
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const [modal, setModal] = useState<{ editing?: Camera } | null>(null)
@@ -129,7 +129,11 @@ export default function App() {
         )}
 
         <main className="content">
-          {focused ? (
+          {loadError ? (
+            <div className="empty form-error">
+              Could not read your saved cameras. The file was left untouched. {loadError}
+            </div>
+          ) : focused ? (
             <div className="single">
               <CameraCard camera={focused} state={statuses[focused.id]} focused {...cardHandlers} />
             </div>

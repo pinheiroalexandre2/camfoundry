@@ -5,7 +5,7 @@ import type { Camera } from '@shared/types'
 import { cameraStreamUrl } from '../onvif/device'
 import { resolveFfmpegPath } from './ffmpeg'
 import { logger } from '../logger'
-import { redactCredentials } from './streamManager'
+import { onStderrLine } from './streamManager'
 
 // `source`, when given, is a local HLS playlist from the running stream, so we
 // avoid opening a second connection to the camera. Otherwise we pull from RTSP.
@@ -30,13 +30,13 @@ export async function captureSnapshot(
     const proc = spawn(resolveFfmpegPath(), args)
     const timer = setTimeout(() => proc.kill('SIGKILL'), 20000)
     let lastError = ''
-    proc.stderr?.on('data', (c) => {
-      const text = redactCredentials(c.toString().trim())
-      logger.error(`[snapshot ${camera.name}]`, text)
-      lastError = text.split('\n').pop() || lastError
+    onStderrLine(proc.stderr, (line) => {
+      logger.error(`[snapshot ${camera.name}]`, line)
+      lastError = line
     })
     proc.on('error', reject)
-    proc.on('exit', (code) => {
+    // 'close' fires after stderr is drained, so lastError is complete.
+    proc.on('close', (code) => {
       clearTimeout(timer)
       code === 0 ? resolve() : reject(new Error(lastError || `ffmpeg exited (${code})`))
     })

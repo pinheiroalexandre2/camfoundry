@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { Camera, DiscoveredCamera, StreamSource } from '@shared/types'
 
+function hostOf(url?: string): string | null {
+  try {
+    return url ? new URL(url).host : null
+  } catch {
+    return null
+  }
+}
+
 interface Props {
   prefill: DiscoveredCamera | null
   camera?: Camera
@@ -39,9 +47,15 @@ export function CameraForm({ prefill, camera, onSave }: Props) {
     e.preventDefault()
     if (!name) return
     const id = camera?.id ?? crypto.randomUUID()
+    // Legacy RTSP records may hold separate credentials (from an old ONVIF
+    // config). Keep them only while the URL still points at the same host, so
+    // hidden ONVIF fields never leak to a different camera.
+    const keepCredentials =
+      camera?.source === 'rtsp' && !!hostOf(camera.rtspUrl) && hostOf(camera.rtspUrl) === hostOf(rtspUrl)
+    const credentials = keepCredentials ? { username: camera.username, password: camera.password } : {}
     const next: Camera =
       source === 'rtsp'
-        ? { id, name, source, rtspUrl, username, password, quality: camera?.quality }
+        ? { id, name, source, rtspUrl, ...credentials, quality: camera?.quality }
         : { id, name, source, host, useSecure, username, password, quality: camera?.quality }
     if (source === 'rtsp' ? !rtspUrl : !host) return
 
