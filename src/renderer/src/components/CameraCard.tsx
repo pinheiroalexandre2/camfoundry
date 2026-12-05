@@ -47,6 +47,7 @@ export function CameraCard({
   const videoRef = useRef<HTMLVideoElement>(null)
   const dragRef = useRef<{ x: number; y: number; sx: number; sy: number } | null>(null)
   const [capturing, setCapturing] = useState(false)
+  const [snapshotError, setSnapshotError] = useState<string | null>(null)
   const [muted, setMuted] = useState(true)
   const [caps, setCaps] = useState<PtzCaps>({ pan: false, zoom: 'none' })
   const [digitalZoom, setDigitalZoom] = useState(1)
@@ -57,8 +58,12 @@ export function CameraCard({
 
   const snapshot = async (): Promise<void> => {
     setCapturing(true)
+    setSnapshotError(null)
     try {
       await onSnapshot(camera.id)
+    } catch (err) {
+      setSnapshotError(err instanceof Error ? err.message : String(err))
+      setTimeout(() => setSnapshotError(null), 4000)
     } finally {
       setCapturing(false)
     }
@@ -185,6 +190,7 @@ export function CameraCard({
             <span className="spinner" /> Capturing…
           </div>
         )}
+        {snapshotError && <div className="card-overlay">Snapshot failed: {snapshotError}</div>}
         {focused && status === 'live' && (
           <PtzControls
             cameraId={camera.id}

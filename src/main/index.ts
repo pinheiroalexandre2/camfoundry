@@ -6,7 +6,6 @@ import { JsonStore } from './storage/jsonStore'
 import { StreamManager } from './streams/streamManager'
 import { registerIpcHandlers } from './ipc'
 import { buildAppMenu } from './menu'
-import { disposePtz } from './onvif/ptz'
 import { logger } from './logger'
 
 let mainWindow: BrowserWindow | null = null
@@ -92,6 +91,5 @@ app.on('before-quit', async (event) => {
   event.preventDefault()
   // Bound the wait so a hung ffmpeg child can't block quit.
   await Promise.race([streams.dispose(), new Promise((r) => setTimeout(r, 4000))])
-  disposePtz()
   app.exit(0)
 })

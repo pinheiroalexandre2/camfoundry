@@ -15,7 +15,11 @@ function withCredentials(uri: string, username = '', password = ''): string {
 export async function cameraStreamUrl(camera: Camera): Promise<string> {
   if (camera.source === 'rtsp') {
     if (!camera.rtspUrl) throw new Error('No RTSP URL set')
-    return withCredentials(camera.rtspUrl, camera.username, camera.password)
+    // Cameras converted from ONVIF may still carry separate credentials; use
+    // them only when the URL has none, so typed-in URL credentials win.
+    return new URL(camera.rtspUrl).username
+      ? camera.rtspUrl
+      : withCredentials(camera.rtspUrl, camera.username, camera.password)
   }
   return resolveRtspUrl(camera)
 }

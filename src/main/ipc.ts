@@ -41,35 +41,24 @@ export function registerIpcHandlers(store: CameraStorage, streams: StreamManager
 
   ipcMain.handle(IpcChannel.Discover, () => discoverCameras())
 
-  ipcMain.handle(IpcChannel.StreamStart, async (_e, id: string) => {
+  const findCamera = async (id: string): Promise<Camera> => {
     const camera = (await store.list()).find((c) => c.id === id)
     if (!camera) throw new Error('Camera not found')
-    return streams.start(camera)
-  })
+    return camera
+  }
 
+  ipcMain.handle(IpcChannel.StreamStart, async (_e, id: string) => streams.start(await findCamera(id)))
   ipcMain.handle(IpcChannel.StreamStop, (_e, id: string) => streams.stop(id))
-
-  ipcMain.handle(IpcChannel.StreamRestart, async (_e, id: string) => {
-    const camera = (await store.list()).find((c) => c.id === id)
-    if (!camera) throw new Error('Camera not found')
-    return streams.restart(camera)
-  })
+  ipcMain.handle(IpcChannel.StreamRestart, async (_e, id: string) => streams.restart(await findCamera(id)))
 
   ipcMain.handle(IpcChannel.Snapshot, async (_e, id: string) => {
-    const camera = (await store.list()).find((c) => c.id === id)
-    if (!camera) throw new Error('Camera not found')
+    const camera = await findCamera(id)
     const dir = await resolveSnapshotDir()
     if (!dir) return null
     const file = await captureSnapshot(camera, dir, streams.playlistPath(id))
     shell.showItemInFolder(file)
     return file
   })
-
-  const findCamera = async (id: string): Promise<Camera> => {
-    const camera = (await store.list()).find((c) => c.id === id)
-    if (!camera) throw new Error('Camera not found')
-    return camera
-  }
 
   ipcMain.handle(IpcChannel.PtzCaps, async (_e, id: string) => ptzCapabilities(await findCamera(id)))
   ipcMain.handle(IpcChannel.PtzMove, async (_e, id: string, x: number, y: number, zoom: number) =>
